@@ -14,6 +14,8 @@ export * as $Interfaces from './ontology/interfaces.js';
 export {
   CardAuthorization,
   DisputeCase,
+  RepositoryAnchor,
+  SekaiShushuDomain,
   RefundRequest,
   SettlementRecord,
   SocialPostState,

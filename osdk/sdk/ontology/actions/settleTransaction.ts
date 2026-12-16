@@ -14,7 +14,13 @@ export namespace settleTransaction {
     authorizationId: {
       displayName: 'AuthorizationId';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
+      type: 'string';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     createdAt: {
@@ -41,11 +47,11 @@ export namespace settleTransaction {
       nullable: false;
       type: 'string';
     };
-    feeWaived: {
-      displayName: 'FeeWaived';
+    feeAmount: {
+      displayName: 'FeeAmount';
       multiplicity: false;
       nullable: true;
-      type: 'boolean';
+      type: 'double';
     };
     governanceStatus: {
       displayName: 'GovernanceStatus';
@@ -53,17 +59,29 @@ export namespace settleTransaction {
       nullable: false;
       type: 'string';
     };
-    onChainTxHash: {
-      displayName: 'OnChainTxHash';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
       type: 'string';
     };
-    settledAmountUsdc: {
-      displayName: 'SettledAmountUsdc';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    settledAmount: {
+      displayName: 'SettledAmount';
       multiplicity: false;
       nullable: false;
       type: 'double';
+    };
+    settlementStatus: {
+      displayName: 'SettlementStatus';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
     };
     settlementTimestamp: {
       displayName: 'SettlementTimestamp';
@@ -86,10 +104,12 @@ export namespace settleTransaction {
   };
 
   /**
-   * Finalizes a previously authorized transaction by creating a settlement record on the USDC substrate.
+   * Executes settlement for a card authorization, confirming zero-fee clearing and recording the settled amount.
    */
   export interface Params {
-    readonly authorizationId: ActionParam.PrimitiveType<'string'>;
+    readonly authorizationId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -99,13 +119,17 @@ export namespace settleTransaction {
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
-    readonly feeWaived?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly feeAmount?: ActionParam.PrimitiveType<'double'> | null;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly onChainTxHash?: ActionParam.PrimitiveType<'string'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly settledAmountUsdc: ActionParam.PrimitiveType<'double'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly settledAmount: ActionParam.PrimitiveType<'double'>;
+
+    readonly settlementStatus: ActionParam.PrimitiveType<'string'>;
 
     readonly settlementTimestamp: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -117,7 +141,7 @@ export namespace settleTransaction {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Finalizes a previously authorized transaction by creating a settlement record on the USDC substrate.
+     * Executes settlement for a card authorization, confirming zero-fee clearing and recording the settled amount.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: settleTransaction.Params,
@@ -132,21 +156,24 @@ export namespace settleTransaction {
 }
 
 /**
- * Finalizes a previously authorized transaction by creating a settlement record on the USDC substrate.
+ * Executes settlement for a card authorization, confirming zero-fee clearing and recording the settled amount.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} authorizationId
+ * @param {ActionParam.PrimitiveType<"string">} [authorizationId]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
- * @param {ActionParam.PrimitiveType<"boolean">} [feeWaived]
+ * @param {ActionParam.PrimitiveType<"double">} [feeAmount]
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} [onChainTxHash]
- * @param {ActionParam.PrimitiveType<"double">} settledAmountUsdc
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"double">} settledAmount
+ * @param {ActionParam.PrimitiveType<"string">} settlementStatus
  * @param {ActionParam.PrimitiveType<"timestamp">} settlementTimestamp
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
@@ -154,7 +181,7 @@ export namespace settleTransaction {
 export interface settleTransaction extends ActionDefinition<settleTransaction.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'settleTransaction';
-    description: 'Finalizes a previously authorized transaction by creating a settlement record on the USDC substrate.';
+    description: 'Executes settlement for a card authorization, confirming zero-fee clearing and recording the settled amount.';
     displayName: 'Settle Transaction';
     modifiedEntities: {
       SettlementRecord: {

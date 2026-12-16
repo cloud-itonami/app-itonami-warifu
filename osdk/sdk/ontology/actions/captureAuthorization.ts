@@ -11,20 +11,26 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace captureAuthorization {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    amountUsdc: {
-      displayName: 'AmountUsdc';
-      multiplicity: false;
-      nullable: false;
-      type: 'double';
-    };
     authorizationTimestamp: {
       displayName: 'AuthorizationTimestamp';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
     };
-    cardToken: {
-      displayName: 'CardToken';
+    authorizedAmount: {
+      displayName: 'AuthorizedAmount';
+      multiplicity: false;
+      nullable: false;
+      type: 'double';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    cardholderId: {
+      displayName: 'CardholderId';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -59,14 +65,14 @@ export namespace captureAuthorization {
       nullable: false;
       type: 'string';
     };
-    guarded: {
-      displayName: 'Guarded';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'boolean';
+      type: 'string';
     };
-    merchantId: {
-      displayName: 'MerchantId';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
       nullable: true;
       type: 'string';
@@ -86,14 +92,16 @@ export namespace captureAuthorization {
   };
 
   /**
-   * Creates a new card authorization record after validating against the guarded substrate.
+   * Captures a card authorization by binding the validation digest and transitioning the execution mode from VALIDATE_ONLY to VALIDATE_AND_EXECUTE.
    */
   export interface Params {
-    readonly amountUsdc: ActionParam.PrimitiveType<'double'>;
-
     readonly authorizationTimestamp: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly cardToken: ActionParam.PrimitiveType<'string'>;
+    readonly authorizedAmount: ActionParam.PrimitiveType<'double'>;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly cardholderId: ActionParam.PrimitiveType<'string'>;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -105,9 +113,9 @@ export namespace captureAuthorization {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly guarded?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly merchantId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +125,7 @@ export namespace captureAuthorization {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Creates a new card authorization record after validating against the guarded substrate.
+     * Captures a card authorization by binding the validation digest and transitioning the execution mode from VALIDATE_ONLY to VALIDATE_AND_EXECUTE.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: captureAuthorization.Params,
@@ -132,29 +140,30 @@ export namespace captureAuthorization {
 }
 
 /**
- * Creates a new card authorization record after validating against the guarded substrate.
+ * Captures a card authorization by binding the validation digest and transitioning the execution mode from VALIDATE_ONLY to VALIDATE_AND_EXECUTE.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"double">} amountUsdc
  * @param {ActionParam.PrimitiveType<"timestamp">} authorizationTimestamp
- * @param {ActionParam.PrimitiveType<"string">} cardToken
+ * @param {ActionParam.PrimitiveType<"double">} authorizedAmount
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"string">} cardholderId
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [guarded]
- * @param {ActionParam.PrimitiveType<"string">} [merchantId]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface captureAuthorization extends ActionDefinition<captureAuthorization.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'captureAuthorization';
-    description: 'Creates a new card authorization record after validating against the guarded substrate.';
+    description: 'Captures a card authorization by binding the validation digest and transitioning the execution mode from VALIDATE_ONLY to VALIDATE_AND_EXECUTE.';
     displayName: 'Capture Authorization';
     modifiedEntities: {
       CardAuthorization: {

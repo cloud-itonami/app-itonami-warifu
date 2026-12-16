@@ -2,6 +2,7 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { CardAuthorization } from './CardAuthorization.js';
+import type { RefundRequest } from './RefundRequest.js';
 import type { UsdcSubstrate } from './UsdcSubstrate.js';
 import type {
   PropertyKeys as $PropertyKeys,
@@ -19,21 +20,25 @@ import type {
 export namespace SettlementRecord {
   export type PropertyKeys =
     | 'authorizationId'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
-    | 'feeWaived'
+    | 'feeAmount'
     | 'governanceStatus'
-    | 'onChainTxHash'
-    | 'settledAmountUsdc'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'settledAmount'
+    | 'settlementStatus'
     | 'settlementTimestamp'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly authorizationRecord: $SingleLinkAccessor<CardAuthorization>;
-    readonly substrateRecords: UsdcSubstrate.ObjectSet;
+    readonly authorization: $SingleLinkAccessor<CardAuthorization>;
+    readonly refundRequests: RefundRequest.ObjectSet;
+    readonly substrate: $SingleLinkAccessor<UsdcSubstrate>;
   }
 
   export interface Props {
@@ -43,6 +48,12 @@ export namespace SettlementRecord {
      *   display name: 'AuthorizationId'
      */
     readonly authorizationId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -70,9 +81,9 @@ export namespace SettlementRecord {
     /**
      *   property status: active
      *
-     *   display name: 'FeeWaived'
+     *   display name: 'FeeAmount'
      */
-    readonly feeWaived: $PropType['boolean'] | undefined;
+    readonly feeAmount: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -82,15 +93,27 @@ export namespace SettlementRecord {
     /**
      *   property status: active
      *
-     *   display name: 'OnChainTxHash'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly onChainTxHash: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SettledAmountUsdc'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly settledAmountUsdc: $PropType['double'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SettledAmount'
+     */
+    readonly settledAmount: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SettlementStatus'
+     */
+    readonly settlementStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -139,7 +162,7 @@ export interface SettlementRecord extends $ObjectTypeDefinition {
     strictProps: SettlementRecord.StrictProps;
     requiredProps: 'entityId';
     apiName: 'SettlementRecord';
-    description: 'A settled transaction record that finalizes a previously authorized card charge.';
+    description: 'A settlement record capturing the final clearing and funding of a card authorization through the warifu settle lexicon.';
     displayName: 'Settlement Record';
     icon: {
       type: 'blueprint';
@@ -148,14 +171,15 @@ export interface SettlementRecord extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      authorizationRecord: $ObjectMetadata.Link<CardAuthorization, false>;
-      substrateRecords: $ObjectMetadata.Link<UsdcSubstrate, true>;
+      authorization: $ObjectMetadata.Link<CardAuthorization, false>;
+      refundRequests: $ObjectMetadata.Link<RefundRequest, true>;
+      substrate: $ObjectMetadata.Link<UsdcSubstrate, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -167,6 +191,12 @@ export interface SettlementRecord extends $ObjectTypeDefinition {
        *   display name: 'AuthorizationId'
        */
       authorizationId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -194,9 +224,9 @@ export interface SettlementRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'FeeWaived'
+       *   display name: 'FeeAmount'
        */
-      feeWaived: $PropertyDef<'boolean', 'nullable', 'single'>;
+      feeAmount: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -206,15 +236,27 @@ export interface SettlementRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'OnChainTxHash'
+       *   display name: 'OntologyVerificationState'
        */
-      onChainTxHash: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SettledAmountUsdc'
+       *   display name: 'RepositoryAnchorId'
        */
-      settledAmountUsdc: $PropertyDef<'double', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SettledAmount'
+       */
+      settledAmount: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SettlementStatus'
+       */
+      settlementStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

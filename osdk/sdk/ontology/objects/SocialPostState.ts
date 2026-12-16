@@ -1,7 +1,6 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { CardAuthorization } from './CardAuthorization.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,24 +16,31 @@ import type {
 
 export namespace SocialPostState {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'currentState'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'linkedAuthorizationId'
-    | 'postedAt'
-    | 'published'
-    | 'retryCount'
+    | 'ontologyVerificationState'
+    | 'postId'
+    | 'previousState'
+    | 'repositoryAnchorId'
+    | 'transitionCount'
+    | 'transitionTimestamp'
     | 'updatedAt'
     | 'validationDigest';
 
-  export interface Links {
-    readonly authorizationRecord: $SingleLinkAccessor<CardAuthorization>;
-  }
+  export type Links = {};
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -74,27 +80,39 @@ export namespace SocialPostState {
     /**
      *   property status: active
      *
-     *   display name: 'LinkedAuthorizationId'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly linkedAuthorizationId: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PostedAt'
+     *   display name: 'PostId'
      */
-    readonly postedAt: $PropType['timestamp'] | undefined;
+    readonly postId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'Published'
+     *   display name: 'PreviousState'
      */
-    readonly published: $PropType['boolean'] | undefined;
+    readonly previousState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RetryCount'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly retryCount: $PropType['integer'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TransitionCount'
+     */
+    readonly transitionCount: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TransitionTimestamp'
+     */
+    readonly transitionTimestamp: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +155,7 @@ export interface SocialPostState extends $ObjectTypeDefinition {
     strictProps: SocialPostState.StrictProps;
     requiredProps: 'entityId';
     apiName: 'SocialPostState';
-    description: 'State machine record for social posting actions tied to payment events.';
+    description: 'A state machine record tracking the lifecycle of a social post within the warifu social methods module.';
     displayName: 'Social Post State';
     icon: {
       type: 'blueprint';
@@ -146,18 +164,22 @@ export interface SocialPostState extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
-    links: {
-      authorizationRecord: $ObjectMetadata.Link<CardAuthorization, false>;
-    };
+    links: {};
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -197,27 +219,39 @@ export interface SocialPostState extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'LinkedAuthorizationId'
+       *   display name: 'OntologyVerificationState'
        */
-      linkedAuthorizationId: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PostedAt'
+       *   display name: 'PostId'
        */
-      postedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      postId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'Published'
+       *   display name: 'PreviousState'
        */
-      published: $PropertyDef<'boolean', 'nullable', 'single'>;
+      previousState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RetryCount'
+       *   display name: 'RepositoryAnchorId'
        */
-      retryCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TransitionCount'
+       */
+      transitionCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TransitionTimestamp'
+       */
+      transitionTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *

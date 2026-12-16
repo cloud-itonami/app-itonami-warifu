@@ -17,30 +17,33 @@ import type {
 
 export namespace DisputeCase {
   export type PropertyKeys =
-    | 'authorizationId'
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'disputeAmountUsdc'
-    | 'disputeReason'
+    | 'disputedAmount'
+    | 'disputeReasonCode'
+    | 'disputeStatus'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
-    | 'filedAt'
+    | 'filedTimestamp'
     | 'governanceStatus'
-    | 'resolved'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'resolutionTimestamp'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly authorizationRecord: $SingleLinkAccessor<CardAuthorization>;
+    readonly authorization: $SingleLinkAccessor<CardAuthorization>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'AuthorizationId'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly authorizationId: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -50,15 +53,21 @@ export namespace DisputeCase {
     /**
      *   property status: active
      *
-     *   display name: 'DisputeAmountUsdc'
+     *   display name: 'DisputedAmount'
      */
-    readonly disputeAmountUsdc: $PropType['double'] | undefined;
+    readonly disputedAmount: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'DisputeReason'
+     *   display name: 'DisputeReasonCode'
      */
-    readonly disputeReason: $PropType['string'] | undefined;
+    readonly disputeReasonCode: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'DisputeStatus'
+     */
+    readonly disputeStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -80,9 +89,9 @@ export namespace DisputeCase {
     /**
      *   property status: active
      *
-     *   display name: 'FiledAt'
+     *   display name: 'FiledTimestamp'
      */
-    readonly filedAt: $PropType['timestamp'] | undefined;
+    readonly filedTimestamp: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -92,9 +101,21 @@ export namespace DisputeCase {
     /**
      *   property status: active
      *
-     *   display name: 'Resolved'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly resolved: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ResolutionTimestamp'
+     */
+    readonly resolutionTimestamp: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +158,7 @@ export interface DisputeCase extends $ObjectTypeDefinition {
     strictProps: DisputeCase.StrictProps;
     requiredProps: 'entityId';
     apiName: 'DisputeCase';
-    description: 'A dispute filed against a card transaction, tracked through resolution.';
+    description: 'A dispute record filed against a card authorization, tracked through the warifu dispute lexicon lifecycle.';
     displayName: 'Dispute Case';
     icon: {
       type: 'blueprint';
@@ -146,13 +167,13 @@ export interface DisputeCase extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      authorizationRecord: $ObjectMetadata.Link<CardAuthorization, false>;
+      authorization: $ObjectMetadata.Link<CardAuthorization, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -161,9 +182,9 @@ export interface DisputeCase extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'AuthorizationId'
+       *   display name: 'CanonicalTargetId'
        */
-      authorizationId: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -173,15 +194,21 @@ export interface DisputeCase extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'DisputeAmountUsdc'
+       *   display name: 'DisputedAmount'
        */
-      disputeAmountUsdc: $PropertyDef<'double', 'nullable', 'single'>;
+      disputedAmount: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'DisputeReason'
+       *   display name: 'DisputeReasonCode'
        */
-      disputeReason: $PropertyDef<'string', 'nullable', 'single'>;
+      disputeReasonCode: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'DisputeStatus'
+       */
+      disputeStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -203,9 +230,9 @@ export interface DisputeCase extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'FiledAt'
+       *   display name: 'FiledTimestamp'
        */
-      filedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      filedTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -215,9 +242,21 @@ export interface DisputeCase extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'Resolved'
+       *   display name: 'OntologyVerificationState'
        */
-      resolved: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ResolutionTimestamp'
+       */
+      resolutionTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *

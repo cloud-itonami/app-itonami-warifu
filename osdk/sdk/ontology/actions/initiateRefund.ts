@@ -11,6 +11,18 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace initiateRefund {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    completedTimestamp: {
+      displayName: 'CompletedTimestamp';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -41,35 +53,41 @@ export namespace initiateRefund {
       nullable: false;
       type: 'string';
     };
+    initiatedTimestamp: {
+      displayName: 'InitiatedTimestamp';
+      multiplicity: false;
+      nullable: false;
+      type: 'timestamp';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     originalAuthorizationId: {
       displayName: 'OriginalAuthorizationId';
       multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    processed: {
-      displayName: 'Processed';
-      multiplicity: false;
-      nullable: true;
-      type: 'boolean';
-    };
-    reasonCode: {
-      displayName: 'ReasonCode';
-      multiplicity: false;
       nullable: true;
       type: 'string';
     };
-    refundAmountUsdc: {
-      displayName: 'RefundAmountUsdc';
+    refundAmount: {
+      displayName: 'RefundAmount';
       multiplicity: false;
       nullable: false;
       type: 'double';
     };
-    requestedAt: {
-      displayName: 'RequestedAt';
+    refundStatus: {
+      displayName: 'RefundStatus';
       multiplicity: false;
       nullable: false;
-      type: 'timestamp';
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -86,9 +104,13 @@ export namespace initiateRefund {
   };
 
   /**
-   * Creates a refund request against an existing authorization or settlement.
+   * Initiates a refund request linked to a settlement record, specifying the refund amount and original authorization reference.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly completedTimestamp?: ActionParam.PrimitiveType<'timestamp'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
@@ -99,15 +121,17 @@ export namespace initiateRefund {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly originalAuthorizationId: ActionParam.PrimitiveType<'string'>;
+    readonly initiatedTimestamp: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly processed?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly reasonCode?: ActionParam.PrimitiveType<'string'> | null;
+    readonly originalAuthorizationId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly refundAmountUsdc: ActionParam.PrimitiveType<'double'>;
+    readonly refundAmount: ActionParam.PrimitiveType<'double'>;
 
-    readonly requestedAt: ActionParam.PrimitiveType<'timestamp'>;
+    readonly refundStatus: ActionParam.PrimitiveType<'string'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +141,7 @@ export namespace initiateRefund {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Creates a refund request against an existing authorization or settlement.
+     * Initiates a refund request linked to a settlement record, specifying the refund amount and original authorization reference.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: initiateRefund.Params,
@@ -132,29 +156,32 @@ export namespace initiateRefund {
 }
 
 /**
- * Creates a refund request against an existing authorization or settlement.
+ * Initiates a refund request linked to a settlement record, specifying the refund amount and original authorization reference.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [completedTimestamp]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} originalAuthorizationId
- * @param {ActionParam.PrimitiveType<"boolean">} [processed]
- * @param {ActionParam.PrimitiveType<"string">} [reasonCode]
- * @param {ActionParam.PrimitiveType<"double">} refundAmountUsdc
- * @param {ActionParam.PrimitiveType<"timestamp">} requestedAt
+ * @param {ActionParam.PrimitiveType<"timestamp">} initiatedTimestamp
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [originalAuthorizationId]
+ * @param {ActionParam.PrimitiveType<"double">} refundAmount
+ * @param {ActionParam.PrimitiveType<"string">} refundStatus
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface initiateRefund extends ActionDefinition<initiateRefund.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'initiateRefund';
-    description: 'Creates a refund request against an existing authorization or settlement.';
+    description: 'Initiates a refund request linked to a settlement record, specifying the refund amount and original authorization reference.';
     displayName: 'Initiate Refund';
     modifiedEntities: {
       RefundRequest: {
