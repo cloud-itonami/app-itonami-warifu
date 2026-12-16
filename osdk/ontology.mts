@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,51 +34,92 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-warifu under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
@@ -84,69 +128,22 @@ export const objCardAuthorization = defineObject({
   apiName: "CardAuthorization",
   displayName: "Card Authorization",
   pluralDisplayName: "Card Authorizations",
-  description: "A zero-fee card authorization event captured by the Warifu actor, representing an initial hold on funds.",
+  description: "A zero-fee card authorization record governed by the warifu lexicon, binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE via a SHA-256 validation digest.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    cardToken: str(),
-    amountUsdc: dbl(),
+    authorizedAmount: dbl(),
     authorizationTimestamp: ts(),
-    guarded: bool(),
-    merchantId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objSettlementRecord = defineObject({
-  apiName: "SettlementRecord",
-  displayName: "Settlement Record",
-  pluralDisplayName: "Settlement Records",
-  description: "A settled transaction record that finalizes a previously authorized card charge.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    authorizationId: str(),
-    settledAmountUsdc: dbl(),
-    settlementTimestamp: ts(),
-    onChainTxHash: str(),
-    feeWaived: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objRefundRequest = defineObject({
-  apiName: "RefundRequest",
-  displayName: "Refund Request",
-  pluralDisplayName: "Refund Requests",
-  description: "A refund request initiated against a settled or authorized transaction.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    originalAuthorizationId: str(),
-    refundAmountUsdc: dbl(),
-    requestedAt: ts(),
-    processed: bool(),
-    reasonCode: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    cardholderId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -156,45 +153,78 @@ export const objDisputeCase = defineObject({
   apiName: "DisputeCase",
   displayName: "Dispute Case",
   pluralDisplayName: "Dispute Cases",
-  description: "A dispute filed against a card transaction, tracked through resolution.",
+  description: "A dispute record filed against a card authorization, tracked through the warifu dispute lexicon lifecycle.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    authorizationId: str(),
-    disputeAmountUsdc: dbl(),
-    filedAt: ts(),
-    resolved: bool(),
-    disputeReason: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    disputeReasonCode: str(),
+    disputedAmount: dbl(),
+    disputeStatus: str(),
+    filedTimestamp: ts(),
+    resolutionTimestamp: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objUsdcSubstrate = defineObject({
-  apiName: "UsdcSubstrate",
-  displayName: "USDC Substrate",
-  pluralDisplayName: "USDC Substrates",
-  description: "The USDC token substrate adapter state used for on-chain settlement and refund operations.",
+export const objRefundRequest = defineObject({
+  apiName: "RefundRequest",
+  displayName: "Refund Request",
+  pluralDisplayName: "Refund Requests",
+  description: "A refund request record governed by the warifu refund lexicon, initiating reversal of a settled or authorized transaction.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    contractAddress: str(),
-    chainId: int(),
-    balanceUsdc: dbl(),
-    lastSyncedAt: ts(),
-    active: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    refundAmount: dbl(),
+    refundStatus: str(),
+    initiatedTimestamp: ts(),
+    completedTimestamp: ts(),
+    originalAuthorizationId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objSettlementRecord = defineObject({
+  apiName: "SettlementRecord",
+  displayName: "Settlement Record",
+  pluralDisplayName: "Settlement Records",
+  description: "A settlement record capturing the final clearing and funding of a card authorization through the warifu settle lexicon.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    settledAmount: dbl(),
+    settlementTimestamp: ts(),
+    settlementStatus: str(),
+    feeAmount: dbl(),
+    authorizationId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -204,70 +234,54 @@ export const objSocialPostState = defineObject({
   apiName: "SocialPostState",
   displayName: "Social Post State",
   pluralDisplayName: "Social Post States",
-  description: "State machine record for social posting actions tied to payment events.",
+  description: "A state machine record tracking the lifecycle of a social post within the warifu social methods module.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    linkedAuthorizationId: str(),
     currentState: str(),
-    postedAt: ts(),
-    retryCount: int(),
-    published: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    previousState: str(),
+    transitionTimestamp: ts(),
+    transitionCount: int(),
+    postId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const linkAuthorizationSettlement = defineLink({
-  apiName: "authorizationSettlement",
-  one: {
-    object: objCardAuthorization,
-    metadata: {
-      apiName: "settlementRecords",
-      displayName: "settlementRecords",
-      pluralDisplayName: "settlementRecords",
-      visibility: "NORMAL",
-    },
+export const objUsdcSubstrate = defineObject({
+  apiName: "UsdcSubstrate",
+  displayName: "USDC Substrate",
+  pluralDisplayName: "USDC Substrates",
+  description: "A USDC substrate balance record managed by the warifu substrate module, tracking on-chain ERC-20 balances.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    balanceAmount: dbl(),
+    substrateAddress: str(),
+    lastSyncTimestamp: ts(),
+    isSynced: bool(),
+    chainId: int(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
   },
-  toMany: {
-    object: objSettlementRecord,
-    metadata: {
-      apiName: "authorizationRecord",
-      displayName: "authorizationRecord",
-      pluralDisplayName: "authorizationRecord",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const linkAuthorizationRefund = defineLink({
-  apiName: "authorizationRefund",
-  one: {
-    object: objCardAuthorization,
-    metadata: {
-      apiName: "refundRequests",
-      displayName: "refundRequests",
-      pluralDisplayName: "refundRequests",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objRefundRequest,
-    metadata: {
-      apiName: "authorizationRecord",
-      displayName: "authorizationRecord",
-      pluralDisplayName: "authorizationRecord",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
 });
 
 export const linkAuthorizationDispute = defineLink({
@@ -284,28 +298,51 @@ export const linkAuthorizationDispute = defineLink({
   toMany: {
     object: objDisputeCase,
     metadata: {
-      apiName: "authorizationRecord",
-      displayName: "authorizationRecord",
-      pluralDisplayName: "authorizationRecord",
+      apiName: "authorization",
+      displayName: "authorization",
+      pluralDisplayName: "authorization",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkSettlementSubstrate = defineLink({
-  apiName: "settlementSubstrate",
+export const linkAuthorizationSettlement = defineLink({
+  apiName: "authorizationSettlement",
   one: {
-    object: objSettlementRecord,
+    object: objCardAuthorization,
     metadata: {
-      apiName: "substrateRecords",
-      displayName: "substrateRecords",
-      pluralDisplayName: "substrateRecords",
+      apiName: "settlementRecords",
+      displayName: "settlementRecords",
+      pluralDisplayName: "settlementRecords",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objUsdcSubstrate,
+    object: objSettlementRecord,
+    metadata: {
+      apiName: "authorization",
+      displayName: "authorization",
+      pluralDisplayName: "authorization",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkSettlementRefund = defineLink({
+  apiName: "settlementRefund",
+  one: {
+    object: objSettlementRecord,
+    metadata: {
+      apiName: "refundRequests",
+      displayName: "refundRequests",
+      pluralDisplayName: "refundRequests",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objRefundRequest,
     metadata: {
       apiName: "settlementRecord",
       displayName: "settlementRecord",
@@ -316,78 +353,109 @@ export const linkSettlementSubstrate = defineLink({
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkAuthorizationSocialPost = defineLink({
-  apiName: "authorizationSocialPost",
+export const linkSubstrateSettlement = defineLink({
+  apiName: "substrateSettlement",
   one: {
-    object: objCardAuthorization,
+    object: objUsdcSubstrate,
     metadata: {
-      apiName: "socialPostStates",
-      displayName: "socialPostStates",
-      pluralDisplayName: "socialPostStates",
+      apiName: "settlementRecords",
+      displayName: "settlementRecords",
+      pluralDisplayName: "settlementRecords",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objSocialPostState,
+    object: objSettlementRecord,
     metadata: {
-      apiName: "authorizationRecord",
-      displayName: "authorizationRecord",
-      pluralDisplayName: "authorizationRecord",
+      apiName: "substrate",
+      displayName: "substrate",
+      pluralDisplayName: "substrate",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
+export const linkSubstrateRefund = defineLink({
+  apiName: "substrateRefund",
+  one: {
+    object: objUsdcSubstrate,
+    metadata: {
+      apiName: "refundRequests",
+      displayName: "refundRequests",
+      pluralDisplayName: "refundRequests",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objRefundRequest,
+    metadata: {
+      apiName: "substrate",
+      displayName: "substrate",
+      pluralDisplayName: "substrate",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "warifuCardSettlementToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "warifuCardSettlementGovernedRecords",
+      displayName: "warifuCardSettlementGovernedRecords",
+      pluralDisplayName: "warifuCardSettlementGovernedRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objCardAuthorization,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "warifuCardSettlementToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "warifuCardSettlementDomainItems",
+      displayName: "warifuCardSettlementDomainItems",
+      pluralDisplayName: "warifuCardSettlementDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objCardAuthorization,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
+});
+
 export const actionCaptureAuthorization = defineCreateObjectAction({
   objectType: objCardAuthorization,
   apiName: "capture-authorization",
   displayName: "Capture Authorization",
-  description: "Creates a new card authorization record after validating against the guarded substrate.",
+  description: "Captures a card authorization by binding the validation digest and transitioning the execution mode from VALIDATE_ONLY to VALIDATE_AND_EXECUTE.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    cardToken: reqStr(),
-    amountUsdc: reqDbl(),
+    authorizedAmount: reqDbl(),
     authorizationTimestamp: reqTs(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionSettleTransaction = defineCreateObjectAction({
-  objectType: objSettlementRecord,
-  apiName: "settle-transaction",
-  displayName: "Settle Transaction",
-  description: "Finalizes a previously authorized transaction by creating a settlement record on the USDC substrate.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    authorizationId: reqStr(),
-    settledAmountUsdc: reqDbl(),
-    settlementTimestamp: reqTs(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionInitiateRefund = defineCreateObjectAction({
-  objectType: objRefundRequest,
-  apiName: "initiate-refund",
-  displayName: "Initiate Refund",
-  description: "Creates a refund request against an existing authorization or settlement.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    originalAuthorizationId: reqStr(),
-    refundAmountUsdc: reqDbl(),
-    requestedAt: reqTs(),
+    cardholderId: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -400,13 +468,51 @@ export const actionFileDispute = defineCreateObjectAction({
   objectType: objDisputeCase,
   apiName: "file-dispute",
   displayName: "File Dispute",
-  description: "Opens a new dispute case linked to a card authorization.",
+  description: "Files a new dispute case against an existing card authorization, recording the reason code and disputed amount.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    authorizationId: reqStr(),
-    disputeAmountUsdc: reqDbl(),
-    filedAt: reqTs(),
+    disputeReasonCode: reqStr(),
+    disputedAmount: reqDbl(),
+    disputeStatus: reqStr(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionInitiateRefund = defineCreateObjectAction({
+  objectType: objRefundRequest,
+  apiName: "initiate-refund",
+  displayName: "Initiate Refund",
+  description: "Initiates a refund request linked to a settlement record, specifying the refund amount and original authorization reference.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    refundAmount: reqDbl(),
+    refundStatus: reqStr(),
+    initiatedTimestamp: reqTs(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionSettleTransaction = defineCreateObjectAction({
+  objectType: objSettlementRecord,
+  apiName: "settle-transaction",
+  displayName: "Settle Transaction",
+  description: "Executes settlement for a card authorization, confirming zero-fee clearing and recording the settled amount.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    settledAmount: reqDbl(),
+    settlementTimestamp: reqTs(),
+    settlementStatus: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -419,13 +525,13 @@ export const actionSyncSubstrateBalance = defineCreateObjectAction({
   objectType: objUsdcSubstrate,
   apiName: "sync-substrate-balance",
   displayName: "Sync Substrate Balance",
-  description: "Updates the USDC substrate balance from the on-chain state.",
+  description: "Synchronizes the USDC substrate balance with the on-chain ERC-20 state, updating the last sync timestamp and isSynced flag.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    contractAddress: reqStr(),
-    chainId: reqInt(),
-    balanceUsdc: reqDbl(),
+    balanceAmount: reqDbl(),
+    substrateAddress: reqStr(),
+    lastSyncTimestamp: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -438,13 +544,13 @@ export const actionAdvanceSocialPostState = defineCreateObjectAction({
   objectType: objSocialPostState,
   apiName: "advance-social-post-state",
   displayName: "Advance Social Post State",
-  description: "Transitions the social post state machine to the next state.",
+  description: "Transitions the social post state machine to the next valid state, recording the transition timestamp and incrementing the transition count.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    linkedAuthorizationId: reqStr(),
     currentState: reqStr(),
-    postedAt: reqTs(),
+    previousState: reqStr(),
+    transitionTimestamp: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

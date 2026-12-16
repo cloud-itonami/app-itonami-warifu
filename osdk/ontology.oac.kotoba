@@ -2,121 +2,141 @@
 ; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
 ; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
 
-(ontology cloud.itonami.warifucardauthorization.ontology
+(ontology cloud.itonami.warifucardsettlement.ontology
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:verification-state :hypothesis)
+  (:as-of "2026-12-16")
   (:authority "cloud-itonami/app-itonami-warifu")
-  (:iri-base "https://itonami.cloud/ns/warifu-card-authorization#")
+  (:iri-base "https://itonami.cloud/ns/warifu-card-settlement#")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
-  (class :warifu-card-authorization/CardAuthorization
+  (class :warifu-card-settlement/CardAuthorization
     (:extends [:kotoba/Resource])
-    (:implements [:warifu-card-authorization/DomainGovernedArtifact])
-    (:primary-key :warifu-card-authorization/entityId)
-    (:required [:warifu-card-authorization/entityId :warifu-card-authorization/cardToken :warifu-card-authorization/amountUsdc :warifu-card-authorization/authorizationTimestamp :warifu-card-authorization/guarded :warifu-card-authorization/merchantId])
-    (:invariant "guarded must be true before any settlement or refund can be initiated on a CardAuthorization.")
-    (:meaning "Enforces that all authorization captures pass through the guarded substrate before proceeding."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :warifu-card-settlement/entityId)
+    (:required [:warifu-card-settlement/entityId :warifu-card-settlement/authorizedAmount :warifu-card-settlement/authorizationTimestamp :warifu-card-settlement/cardholderId])
+    (:invariant "Substrate balance must never go negative; all refund and settlement operations must verify sufficient balance before execution.")
+    (:meaning "Invariant enforcer for USDC substrate operations"))
 
-  (class :warifu-card-authorization/SettlementRecord
+  (class :warifu-card-settlement/DisputeCase
     (:extends [:kotoba/Resource])
-    (:implements [:warifu-card-authorization/DomainGovernedArtifact])
-    (:primary-key :warifu-card-authorization/entityId)
-    (:required [:warifu-card-authorization/entityId :warifu-card-authorization/authorizationId :warifu-card-authorization/settledAmountUsdc :warifu-card-authorization/settlementTimestamp :warifu-card-authorization/onChainTxHash :warifu-card-authorization/feeWaived])
-    (:invariant "Every property on an objectType must have a non-null value matching its declared type.")
-    (:meaning "Validates that all EAVT schema records conform to the expected structure before persistence."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :warifu-card-settlement/entityId)
+    (:required [:warifu-card-settlement/entityId :warifu-card-settlement/disputeReasonCode :warifu-card-settlement/disputedAmount :warifu-card-settlement/disputeStatus :warifu-card-settlement/filedTimestamp :warifu-card-settlement/resolutionTimestamp])
+    (:invariant "Every state transition must produce a valid EAVT record with monotonically increasing timestamps and no attribute duplication within a singl")
+    (:meaning "Event-attribute-value-time schema validator"))
 
-  (class :warifu-card-authorization/RefundRequest
+  (class :warifu-card-settlement/RefundRequest
     (:extends [:kotoba/Resource])
-    (:implements [:warifu-card-authorization/DomainGovernedArtifact])
-    (:primary-key :warifu-card-authorization/entityId)
-    (:required [:warifu-card-authorization/entityId :warifu-card-authorization/originalAuthorizationId :warifu-card-authorization/refundAmountUsdc :warifu-card-authorization/requestedAt :warifu-card-authorization/processed :warifu-card-authorization/reasonCode])
-    (:invariant "All wire/lex/*.json files must validate against their corresponding lex/*.edn definitions.")
-    (:meaning "Ensures that wire/lex JSON contracts match the canonical EDN lexicon definitions."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :warifu-card-settlement/entityId)
+    (:required [:warifu-card-settlement/entityId :warifu-card-settlement/refundAmount :warifu-card-settlement/refundStatus :warifu-card-settlement/initiatedTimestamp :warifu-card-settlement/completedTimestamp :warifu-card-settlement/originalAuthorizationId])
+    (:invariant "All incoming lexicon events must pass schema validation against the canonical EDN lexicon definitions before being admitted to the ontology.")
+    (:meaning "Lexicon admission controller for warifu EDN contracts"))
 
-  (class :warifu-card-authorization/DisputeCase
+  (class :warifu-card-settlement/SettlementRecord
     (:extends [:kotoba/Resource])
-    (:implements [:warifu-card-authorization/DomainGovernedArtifact])
-    (:primary-key :warifu-card-authorization/entityId)
-    (:required [:warifu-card-authorization/entityId :warifu-card-authorization/authorizationId :warifu-card-authorization/disputeAmountUsdc :warifu-card-authorization/filedAt :warifu-card-authorization/resolved :warifu-card-authorization/disputeReason])
-    (:invariant "balanceUsdc on UsdcSubstrate must never go negative after any action.")
-    (:meaning "Maintains the integrity of USDC balances across settlement and refund operations."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :warifu-card-settlement/entityId)
+    (:required [:warifu-card-settlement/entityId :warifu-card-settlement/settledAmount :warifu-card-settlement/settlementTimestamp :warifu-card-settlement/settlementStatus :warifu-card-settlement/feeAmount :warifu-card-settlement/authorizationId])
+    (:invariant "Settlement records must always have a feeAmount of exactly 0.0; any non-zero fee constitutes a policy violation.")
+    (:meaning "Zero-fee settlement policy enforcer"))
 
-  (class :warifu-card-authorization/UsdcSubstrate
+  (class :warifu-card-settlement/SocialPostState
     (:extends [:kotoba/Resource])
-    (:implements [:warifu-card-authorization/DomainGovernedArtifact])
-    (:primary-key :warifu-card-authorization/entityId)
-    (:required [:warifu-card-authorization/entityId :warifu-card-authorization/contractAddress :warifu-card-authorization/chainId :warifu-card-authorization/balanceUsdc :warifu-card-authorization/lastSyncedAt :warifu-card-authorization/active])
-    (:invariant "SocialPostState.currentState must only transition along defined edges; published=true is terminal.")
-    (:meaning "Governs the lifecycle of social posts tied to payment events."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :warifu-card-settlement/entityId)
+    (:required [:warifu-card-settlement/entityId :warifu-card-settlement/currentState :warifu-card-settlement/previousState :warifu-card-settlement/transitionTimestamp :warifu-card-settlement/transitionCount :warifu-card-settlement/postId])
+    (:invariant "Social post state transitions must follow the defined state machine graph; illegal transitions must be rejected with a transition error.")
+    (:meaning "State machine invariant for social post lifecycle"))
 
-  (class :warifu-card-authorization/SocialPostState
+  (class :warifu-card-settlement/UsdcSubstrate
     (:extends [:kotoba/Resource])
-    (:implements [:warifu-card-authorization/DomainGovernedArtifact])
-    (:primary-key :warifu-card-authorization/entityId)
-    (:required [:warifu-card-authorization/entityId :warifu-card-authorization/linkedAuthorizationId :warifu-card-authorization/currentState :warifu-card-authorization/postedAt :warifu-card-authorization/retryCount :warifu-card-authorization/published])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :warifu-card-settlement/entityId)
+    (:required [:warifu-card-settlement/entityId :warifu-card-settlement/balanceAmount :warifu-card-settlement/substrateAddress :warifu-card-settlement/lastSyncTimestamp :warifu-card-settlement/isSynced :warifu-card-settlement/chainId])
     (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
-    (:meaning "State machine record for social posting actions tied to payment events."))
+    (:meaning "A USDC substrate balance record managed by the warifu substrate module, tracking on-chain ERC-20 balances."))
 
-  (relation :warifu-card-authorization/authorizationSettlement
-    (:from :warifu-card-authorization/CardAuthorization)
-    (:to :warifu-card-authorization/SettlementRecord)
-    (:foreign-key :warifu-card-authorization/entityId))
+  (relation :warifu-card-settlement/authorizationDispute
+    (:from :warifu-card-settlement/CardAuthorization)
+    (:to :warifu-card-settlement/DisputeCase)
+    (:foreign-key :warifu-card-settlement/entityId))
 
-  (relation :warifu-card-authorization/authorizationRefund
-    (:from :warifu-card-authorization/CardAuthorization)
-    (:to :warifu-card-authorization/RefundRequest)
-    (:foreign-key :warifu-card-authorization/entityId))
+  (relation :warifu-card-settlement/authorizationSettlement
+    (:from :warifu-card-settlement/CardAuthorization)
+    (:to :warifu-card-settlement/SettlementRecord)
+    (:foreign-key :warifu-card-settlement/entityId))
 
-  (relation :warifu-card-authorization/authorizationDispute
-    (:from :warifu-card-authorization/CardAuthorization)
-    (:to :warifu-card-authorization/DisputeCase)
-    (:foreign-key :warifu-card-authorization/entityId))
+  (relation :warifu-card-settlement/settlementRefund
+    (:from :warifu-card-settlement/SettlementRecord)
+    (:to :warifu-card-settlement/RefundRequest)
+    (:foreign-key :warifu-card-settlement/entityId))
 
-  (relation :warifu-card-authorization/settlementSubstrate
-    (:from :warifu-card-authorization/SettlementRecord)
-    (:to :warifu-card-authorization/UsdcSubstrate)
-    (:foreign-key :warifu-card-authorization/entityId))
+  (relation :warifu-card-settlement/substrateSettlement
+    (:from :warifu-card-settlement/UsdcSubstrate)
+    (:to :warifu-card-settlement/SettlementRecord)
+    (:foreign-key :warifu-card-settlement/entityId))
 
-  (relation :warifu-card-authorization/authorizationSocialPost
-    (:from :warifu-card-authorization/CardAuthorization)
-    (:to :warifu-card-authorization/SocialPostState)
-    (:foreign-key :warifu-card-authorization/entityId))
+  (relation :warifu-card-settlement/substrateRefund
+    (:from :warifu-card-settlement/UsdcSubstrate)
+    (:to :warifu-card-settlement/RefundRequest)
+    (:foreign-key :warifu-card-settlement/entityId))
 
-  (action :warifu-card-authorization/capture-authorization
-    (:target :warifu-card-authorization/CardAuthorization)
+  (cross-relation :warifu-card-settlement/warifuCardSettlementToRepositoryAnchor
+    (:from :warifu-card-settlement/CardAuthorization)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :warifu-card-settlement/repositoryAnchorId))
+
+  (cross-relation :warifu-card-settlement/warifuCardSettlementToCanonicalParent
+    (:from :warifu-card-settlement/CardAuthorization)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :warifu-card-settlement/canonicalTargetId))
+
+  (action :warifu-card-settlement/capture-authorization
+    (:target :warifu-card-settlement/CardAuthorization)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Creates a new card authorization record after validating against the guarded substrate."))
+    (:meaning "Captures a card authorization by binding the validation digest and transitioning the execution mode from VALIDATE_ONLY to VALIDATE_AND_EXECUTE."))
 
-  (action :warifu-card-authorization/settle-transaction
-    (:target :warifu-card-authorization/SettlementRecord)
+  (action :warifu-card-settlement/file-dispute
+    (:target :warifu-card-settlement/DisputeCase)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Finalizes a previously authorized transaction by creating a settlement record on the USDC substrate."))
+    (:meaning "Files a new dispute case against an existing card authorization, recording the reason code and disputed amount."))
 
-  (action :warifu-card-authorization/initiate-refund
-    (:target :warifu-card-authorization/RefundRequest)
+  (action :warifu-card-settlement/initiate-refund
+    (:target :warifu-card-settlement/RefundRequest)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Creates a refund request against an existing authorization or settlement."))
+    (:meaning "Initiates a refund request linked to a settlement record, specifying the refund amount and original authorization reference."))
 
-  (action :warifu-card-authorization/file-dispute
-    (:target :warifu-card-authorization/DisputeCase)
+  (action :warifu-card-settlement/settle-transaction
+    (:target :warifu-card-settlement/SettlementRecord)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Opens a new dispute case linked to a card authorization."))
+    (:meaning "Executes settlement for a card authorization, confirming zero-fee clearing and recording the settled amount."))
 
-  (action :warifu-card-authorization/sync-substrate-balance
-    (:target :warifu-card-authorization/UsdcSubstrate)
+  (action :warifu-card-settlement/sync-substrate-balance
+    (:target :warifu-card-settlement/UsdcSubstrate)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Updates the USDC substrate balance from the on-chain state."))
+    (:meaning "Synchronizes the USDC substrate balance with the on-chain ERC-20 state, updating the last sync timestamp and isSynced flag."))
 
-  (action :warifu-card-authorization/advance-social-post-state
-    (:target :warifu-card-authorization/SocialPostState)
+  (action :warifu-card-settlement/advance-social-post-state
+    (:target :warifu-card-settlement/SocialPostState)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Transitions the social post state machine to the next state."))
+    (:meaning "Transitions the social post state machine to the next valid state, recording the transition timestamp and incrementing the transition count."))
 
 )

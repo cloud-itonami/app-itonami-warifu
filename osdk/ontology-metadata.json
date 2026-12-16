@@ -2,7 +2,7 @@
   "actionTypes": {
     "advance-social-post-state": {
       "apiName": "advance-social-post-state",
-      "description": "Transitions the social post state machine to the next state.",
+      "description": "Transitions the social post state machine to the next valid state, recording the transition timestamp and incrementing the transition count.",
       "displayName": "Advance Social Post State",
       "operations": [
         {
@@ -11,6 +11,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -109,40 +118,58 @@
             }
           }
         },
-        "linkedAuthorizationId": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "LinkedAuthorizationId",
-          "required": true,
-          "typeClasses": []
-        },
-        "postedAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "PostedAt",
-          "required": true,
-          "typeClasses": []
-        },
-        "published": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "Published",
+          "displayName": "OntologyVerificationState",
           "required": false,
           "typeClasses": []
         },
-        "retryCount": {
+        "postId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "PostId",
+          "required": false,
+          "typeClasses": []
+        },
+        "previousState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "PreviousState",
+          "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "transitionCount": {
           "dataType": {
             "type": "integer"
           },
           "description": "",
-          "displayName": "RetryCount",
+          "displayName": "TransitionCount",
           "required": false,
+          "typeClasses": []
+        },
+        "transitionTimestamp": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "TransitionTimestamp",
+          "required": true,
           "typeClasses": []
         },
         "updatedAt": {
@@ -169,7 +196,7 @@
     },
     "capture-authorization": {
       "apiName": "capture-authorization",
-      "description": "Creates a new card authorization record after validating against the guarded substrate.",
+      "description": "Captures a card authorization by binding the validation digest and transitioning the execution mode from VALIDATE_ONLY to VALIDATE_AND_EXECUTE.",
       "displayName": "Capture Authorization",
       "operations": [
         {
@@ -178,15 +205,6 @@
         }
       ],
       "parameters": {
-        "amountUsdc": {
-          "dataType": {
-            "type": "double"
-          },
-          "description": "",
-          "displayName": "AmountUsdc",
-          "required": true,
-          "typeClasses": []
-        },
         "authorizationTimestamp": {
           "dataType": {
             "type": "timestamp"
@@ -196,12 +214,30 @@
           "required": true,
           "typeClasses": []
         },
-        "cardToken": {
+        "authorizedAmount": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "AuthorizedAmount",
+          "required": true,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "CardToken",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "cardholderId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CardholderId",
           "required": true,
           "typeClasses": []
         },
@@ -294,21 +330,21 @@
             }
           }
         },
-        "guarded": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "Guarded",
-          "required": false,
-          "typeClasses": []
-        },
-        "merchantId": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "MerchantId",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
           "required": false,
           "typeClasses": []
         },
@@ -336,7 +372,7 @@
     },
     "file-dispute": {
       "apiName": "file-dispute",
-      "description": "Opens a new dispute case linked to a card authorization.",
+      "description": "Files a new dispute case against an existing card authorization, recording the reason code and disputed amount.",
       "displayName": "File Dispute",
       "operations": [
         {
@@ -345,13 +381,13 @@
         }
       ],
       "parameters": {
-        "authorizationId": {
+        "canonicalTargetId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "AuthorizationId",
-          "required": true,
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -363,22 +399,31 @@
           "required": true,
           "typeClasses": []
         },
-        "disputeAmountUsdc": {
-          "dataType": {
-            "type": "double"
-          },
-          "description": "",
-          "displayName": "DisputeAmountUsdc",
-          "required": true,
-          "typeClasses": []
-        },
-        "disputeReason": {
+        "disputeReasonCode": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "DisputeReason",
-          "required": false,
+          "displayName": "DisputeReasonCode",
+          "required": true,
+          "typeClasses": []
+        },
+        "disputeStatus": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "DisputeStatus",
+          "required": true,
+          "typeClasses": []
+        },
+        "disputedAmount": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "DisputedAmount",
+          "required": true,
           "typeClasses": []
         },
         "egressPermitted": {
@@ -426,13 +471,13 @@
             }
           }
         },
-        "filedAt": {
+        "filedTimestamp": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
-          "displayName": "FiledAt",
-          "required": true,
+          "displayName": "FiledTimestamp",
+          "required": false,
           "typeClasses": []
         },
         "governanceStatus": {
@@ -470,12 +515,30 @@
             }
           }
         },
-        "resolved": {
+        "ontologyVerificationState": {
           "dataType": {
-            "type": "boolean"
+            "type": "string"
           },
           "description": "",
-          "displayName": "Resolved",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "resolutionTimestamp": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "ResolutionTimestamp",
           "required": false,
           "typeClasses": []
         },
@@ -503,7 +566,7 @@
     },
     "initiate-refund": {
       "apiName": "initiate-refund",
-      "description": "Creates a refund request against an existing authorization or settlement.",
+      "description": "Initiates a refund request linked to a settlement record, specifying the refund amount and original authorization reference.",
       "displayName": "Initiate Refund",
       "operations": [
         {
@@ -512,6 +575,24 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "completedTimestamp": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "CompletedTimestamp",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -601,49 +682,58 @@
             }
           }
         },
+        "initiatedTimestamp": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "InitiatedTimestamp",
+          "required": true,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
         "originalAuthorizationId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
           "displayName": "OriginalAuthorizationId",
-          "required": true,
-          "typeClasses": []
-        },
-        "processed": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "Processed",
           "required": false,
           "typeClasses": []
         },
-        "reasonCode": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "ReasonCode",
-          "required": false,
-          "typeClasses": []
-        },
-        "refundAmountUsdc": {
+        "refundAmount": {
           "dataType": {
             "type": "double"
           },
           "description": "",
-          "displayName": "RefundAmountUsdc",
+          "displayName": "RefundAmount",
           "required": true,
           "typeClasses": []
         },
-        "requestedAt": {
+        "refundStatus": {
           "dataType": {
-            "type": "timestamp"
+            "type": "string"
           },
           "description": "",
-          "displayName": "RequestedAt",
+          "displayName": "RefundStatus",
           "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -670,7 +760,7 @@
     },
     "settle-transaction": {
       "apiName": "settle-transaction",
-      "description": "Finalizes a previously authorized transaction by creating a settlement record on the USDC substrate.",
+      "description": "Executes settlement for a card authorization, confirming zero-fee clearing and recording the settled amount.",
       "displayName": "Settle Transaction",
       "operations": [
         {
@@ -685,7 +775,16 @@
           },
           "description": "",
           "displayName": "AuthorizationId",
-          "required": true,
+          "required": false,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -742,12 +841,12 @@
             }
           }
         },
-        "feeWaived": {
+        "feeAmount": {
           "dataType": {
-            "type": "boolean"
+            "type": "double"
           },
           "description": "",
-          "displayName": "FeeWaived",
+          "displayName": "FeeAmount",
           "required": false,
           "typeClasses": []
         },
@@ -786,21 +885,39 @@
             }
           }
         },
-        "onChainTxHash": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "OnChainTxHash",
+          "displayName": "OntologyVerificationState",
           "required": false,
           "typeClasses": []
         },
-        "settledAmountUsdc": {
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "settledAmount": {
           "dataType": {
             "type": "double"
           },
           "description": "",
-          "displayName": "SettledAmountUsdc",
+          "displayName": "SettledAmount",
+          "required": true,
+          "typeClasses": []
+        },
+        "settlementStatus": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "SettlementStatus",
           "required": true,
           "typeClasses": []
         },
@@ -837,7 +954,7 @@
     },
     "sync-substrate-balance": {
       "apiName": "sync-substrate-balance",
-      "description": "Updates the USDC substrate balance from the on-chain state.",
+      "description": "Synchronizes the USDC substrate balance with the on-chain ERC-20 state, updating the last sync timestamp and isSynced flag.",
       "displayName": "Sync Substrate Balance",
       "operations": [
         {
@@ -846,22 +963,22 @@
         }
       ],
       "parameters": {
-        "active": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "Active",
-          "required": false,
-          "typeClasses": []
-        },
-        "balanceUsdc": {
+        "balanceAmount": {
           "dataType": {
             "type": "double"
           },
           "description": "",
-          "displayName": "BalanceUsdc",
+          "displayName": "BalanceAmount",
           "required": true,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "chainId": {
@@ -870,16 +987,7 @@
           },
           "description": "",
           "displayName": "ChainId",
-          "required": true,
-          "typeClasses": []
-        },
-        "contractAddress": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "ContractAddress",
-          "required": true,
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -971,13 +1079,49 @@
             }
           }
         },
-        "lastSyncedAt": {
+        "isSynced": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "IsSynced",
+          "required": false,
+          "typeClasses": []
+        },
+        "lastSyncTimestamp": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
-          "displayName": "LastSyncedAt",
+          "displayName": "LastSyncTimestamp",
+          "required": true,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
           "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "substrateAddress": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "SubstrateAddress",
+          "required": true,
           "typeClasses": []
         },
         "updatedAt": {
@@ -1005,117 +1149,109 @@
   },
   "actionTypesFullMetadata": {},
   "interfaceTypes": {
-    "DomainGovernedArtifact": {
+    "gov.DomainGovernedArtifact": {
       "allExtendsInterfaces": [],
       "allLinks": {},
       "allProperties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "allPropertiesV2": {},
-      "apiName": "DomainGovernedArtifact",
-      "description": "Common governed interface for cloud-itonami/app-itonami-warifu under ADR-2608130100 and ADR-0093.",
+      "apiName": "gov.DomainGovernedArtifact",
+      "description": "Canonical governed artifact interface imported from west-manifest governance-core.",
       "displayName": "DomainGovernedArtifact",
       "extendsInterfaces": [],
       "implementedByObjectTypes": [],
       "links": {},
       "properties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "propertiesV2": {},
-      "rid": "ri.interface.DomainGovernedArtifact"
+      "rid": "ri.interface.gov.DomainGovernedArtifact"
     }
   },
   "objectTypes": {
     "CardAuthorization": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1123,22 +1259,6 @@
         }
       },
       "linkTypes": [
-        {
-          "apiName": "settlementRecords",
-          "cardinality": "MANY",
-          "displayName": "settlementRecords",
-          "linkTypeRid": "ri.CardAuthorization.authorization-settlement.SettlementRecord",
-          "objectTypeApiName": "SettlementRecord",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "refundRequests",
-          "cardinality": "MANY",
-          "displayName": "refundRequests",
-          "linkTypeRid": "ri.CardAuthorization.authorization-refund.RefundRequest",
-          "objectTypeApiName": "RefundRequest",
-          "status": "ACTIVE"
-        },
         {
           "apiName": "disputeCases",
           "cardinality": "MANY",
@@ -1148,11 +1268,29 @@
           "status": "ACTIVE"
         },
         {
-          "apiName": "socialPostStates",
+          "apiName": "settlementRecords",
           "cardinality": "MANY",
-          "displayName": "socialPostStates",
-          "linkTypeRid": "ri.CardAuthorization.authorization-social-post.SocialPostState",
-          "objectTypeApiName": "SocialPostState",
+          "displayName": "settlementRecords",
+          "linkTypeRid": "ri.CardAuthorization.authorization-settlement.SettlementRecord",
+          "objectTypeApiName": "SettlementRecord",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "repositoryAnchor",
+          "cardinality": "ONE",
+          "displayName": "repositoryAnchor",
+          "foreignKeyPropertyApiName": "repositoryAnchorId",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.warifu-card-settlement-to-repository-anchor.CardAuthorization",
+          "objectTypeApiName": "gov.RepositoryAnchor",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "canonicalDomain",
+          "cardinality": "ONE",
+          "displayName": "canonicalDomain",
+          "foreignKeyPropertyApiName": "canonicalTargetId",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.warifu-card-settlement-to-canonical-parent.CardAuthorization",
+          "objectTypeApiName": "oac.SekaiShushuDomain",
           "status": "ACTIVE"
         }
       ],
@@ -1160,7 +1298,7 @@
         "aliases": [],
         "apiName": "CardAuthorization",
         "datasources": [],
-        "description": "A zero-fee card authorization event captured by the Warifu actor, representing an initial hold on funds.",
+        "description": "A zero-fee card authorization record governed by the warifu lexicon, binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE via a SHA-256 validation digest.",
         "displayName": "Card Authorization",
         "icon": {
           "color": "#2D72D2",
@@ -1170,18 +1308,6 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "amountUsdc": {
-            "dataType": {
-              "type": "double"
-            },
-            "displayName": "AmountUsdc",
-            "rid": "ri.CardAuthorization.amountUsdc",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "authorizationTimestamp": {
             "dataType": {
               "type": "timestamp"
@@ -1194,12 +1320,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "cardToken": {
+          "authorizedAmount": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "AuthorizedAmount",
+            "rid": "ri.CardAuthorization.authorizedAmount",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "CardToken",
-            "rid": "ri.CardAuthorization.cardToken",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.CardAuthorization.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "cardholderId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CardholderId",
+            "rid": "ri.CardAuthorization.cardholderId",
             "status": {
               "type": "active"
             },
@@ -1266,24 +1416,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "guarded": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "boolean"
+              "type": "string"
             },
-            "displayName": "Guarded",
-            "rid": "ri.CardAuthorization.guarded",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.CardAuthorization.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "merchantId": {
+          "repositoryAnchorId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "MerchantId",
-            "rid": "ri.CardAuthorization.merchantId",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.CardAuthorization.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1324,7 +1474,7 @@
     "DisputeCase": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1333,9 +1483,9 @@
       },
       "linkTypes": [
         {
-          "apiName": "authorizationRecord",
+          "apiName": "authorization",
           "cardinality": "ONE",
-          "displayName": "authorizationRecord",
+          "displayName": "authorization",
           "foreignKeyPropertyApiName": "entityId",
           "linkTypeRid": "ri.CardAuthorization.authorization-dispute.DisputeCase",
           "objectTypeApiName": "CardAuthorization",
@@ -1346,7 +1496,7 @@
         "aliases": [],
         "apiName": "DisputeCase",
         "datasources": [],
-        "description": "A dispute filed against a card transaction, tracked through resolution.",
+        "description": "A dispute record filed against a card authorization, tracked through the warifu dispute lexicon lifecycle.",
         "displayName": "Dispute Case",
         "icon": {
           "color": "#2D72D2",
@@ -1356,12 +1506,12 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "authorizationId": {
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "AuthorizationId",
-            "rid": "ri.DisputeCase.authorizationId",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.DisputeCase.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1380,24 +1530,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "disputeAmountUsdc": {
+          "disputeReasonCode": {
             "dataType": {
-              "type": "double"
+              "type": "string"
             },
-            "displayName": "DisputeAmountUsdc",
-            "rid": "ri.DisputeCase.disputeAmountUsdc",
+            "displayName": "DisputeReasonCode",
+            "rid": "ri.DisputeCase.disputeReasonCode",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "disputeReason": {
+          "disputeStatus": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "DisputeReason",
-            "rid": "ri.DisputeCase.disputeReason",
+            "displayName": "DisputeStatus",
+            "rid": "ri.DisputeCase.disputeStatus",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "disputedAmount": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "DisputedAmount",
+            "rid": "ri.DisputeCase.disputedAmount",
             "status": {
               "type": "active"
             },
@@ -1440,12 +1602,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "filedAt": {
+          "filedTimestamp": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "FiledAt",
-            "rid": "ri.DisputeCase.filedAt",
+            "displayName": "FiledTimestamp",
+            "rid": "ri.DisputeCase.filedTimestamp",
             "status": {
               "type": "active"
             },
@@ -1464,12 +1626,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "resolved": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "boolean"
+              "type": "string"
             },
-            "displayName": "Resolved",
-            "rid": "ri.DisputeCase.resolved",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.DisputeCase.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.DisputeCase.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "resolutionTimestamp": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "ResolutionTimestamp",
+            "rid": "ri.DisputeCase.resolutionTimestamp",
             "status": {
               "type": "active"
             },
@@ -1510,7 +1696,7 @@
     "RefundRequest": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1519,12 +1705,21 @@
       },
       "linkTypes": [
         {
-          "apiName": "authorizationRecord",
+          "apiName": "settlementRecord",
           "cardinality": "ONE",
-          "displayName": "authorizationRecord",
+          "displayName": "settlementRecord",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.CardAuthorization.authorization-refund.RefundRequest",
-          "objectTypeApiName": "CardAuthorization",
+          "linkTypeRid": "ri.SettlementRecord.settlement-refund.RefundRequest",
+          "objectTypeApiName": "SettlementRecord",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "substrate",
+          "cardinality": "ONE",
+          "displayName": "substrate",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.UsdcSubstrate.substrate-refund.RefundRequest",
+          "objectTypeApiName": "UsdcSubstrate",
           "status": "ACTIVE"
         }
       ],
@@ -1532,7 +1727,7 @@
         "aliases": [],
         "apiName": "RefundRequest",
         "datasources": [],
-        "description": "A refund request initiated against a settled or authorized transaction.",
+        "description": "A refund request record governed by the warifu refund lexicon, initiating reversal of a settled or authorized transaction.",
         "displayName": "Refund Request",
         "icon": {
           "color": "#2D72D2",
@@ -1542,6 +1737,30 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.RefundRequest.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "completedTimestamp": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "CompletedTimestamp",
+            "rid": "ri.RefundRequest.completedTimestamp",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1602,6 +1821,30 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "initiatedTimestamp": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "InitiatedTimestamp",
+            "rid": "ri.RefundRequest.initiatedTimestamp",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.RefundRequest.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "originalAuthorizationId": {
             "dataType": {
               "type": "string"
@@ -1614,48 +1857,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "processed": {
-            "dataType": {
-              "type": "boolean"
-            },
-            "displayName": "Processed",
-            "rid": "ri.RefundRequest.processed",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "reasonCode": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "ReasonCode",
-            "rid": "ri.RefundRequest.reasonCode",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "refundAmountUsdc": {
+          "refundAmount": {
             "dataType": {
               "type": "double"
             },
-            "displayName": "RefundAmountUsdc",
-            "rid": "ri.RefundRequest.refundAmountUsdc",
+            "displayName": "RefundAmount",
+            "rid": "ri.RefundRequest.refundAmount",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "requestedAt": {
+          "refundStatus": {
             "dataType": {
-              "type": "timestamp"
+              "type": "string"
             },
-            "displayName": "RequestedAt",
-            "rid": "ri.RefundRequest.requestedAt",
+            "displayName": "RefundStatus",
+            "rid": "ri.RefundRequest.refundStatus",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.RefundRequest.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1696,7 +1927,7 @@
     "SettlementRecord": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1705,19 +1936,28 @@
       },
       "linkTypes": [
         {
-          "apiName": "authorizationRecord",
+          "apiName": "authorization",
           "cardinality": "ONE",
-          "displayName": "authorizationRecord",
+          "displayName": "authorization",
           "foreignKeyPropertyApiName": "entityId",
           "linkTypeRid": "ri.CardAuthorization.authorization-settlement.SettlementRecord",
           "objectTypeApiName": "CardAuthorization",
           "status": "ACTIVE"
         },
         {
-          "apiName": "substrateRecords",
+          "apiName": "refundRequests",
           "cardinality": "MANY",
-          "displayName": "substrateRecords",
-          "linkTypeRid": "ri.SettlementRecord.settlement-substrate.UsdcSubstrate",
+          "displayName": "refundRequests",
+          "linkTypeRid": "ri.SettlementRecord.settlement-refund.RefundRequest",
+          "objectTypeApiName": "RefundRequest",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "substrate",
+          "cardinality": "ONE",
+          "displayName": "substrate",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.UsdcSubstrate.substrate-settlement.SettlementRecord",
           "objectTypeApiName": "UsdcSubstrate",
           "status": "ACTIVE"
         }
@@ -1726,7 +1966,7 @@
         "aliases": [],
         "apiName": "SettlementRecord",
         "datasources": [],
-        "description": "A settled transaction record that finalizes a previously authorized card charge.",
+        "description": "A settlement record capturing the final clearing and funding of a card authorization through the warifu settle lexicon.",
         "displayName": "Settlement Record",
         "icon": {
           "color": "#2D72D2",
@@ -1742,6 +1982,18 @@
             },
             "displayName": "AuthorizationId",
             "rid": "ri.SettlementRecord.authorizationId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.SettlementRecord.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1796,12 +2048,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "feeWaived": {
+          "feeAmount": {
             "dataType": {
-              "type": "boolean"
+              "type": "double"
             },
-            "displayName": "FeeWaived",
-            "rid": "ri.SettlementRecord.feeWaived",
+            "displayName": "FeeAmount",
+            "rid": "ri.SettlementRecord.feeAmount",
             "status": {
               "type": "active"
             },
@@ -1820,24 +2072,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "onChainTxHash": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "OnChainTxHash",
-            "rid": "ri.SettlementRecord.onChainTxHash",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.SettlementRecord.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "settledAmountUsdc": {
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.SettlementRecord.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "settledAmount": {
             "dataType": {
               "type": "double"
             },
-            "displayName": "SettledAmountUsdc",
-            "rid": "ri.SettlementRecord.settledAmountUsdc",
+            "displayName": "SettledAmount",
+            "rid": "ri.SettlementRecord.settledAmount",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "settlementStatus": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "SettlementStatus",
+            "rid": "ri.SettlementRecord.settlementStatus",
             "status": {
               "type": "active"
             },
@@ -1890,29 +2166,19 @@
     "SocialPostState": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
           "propertiesV2": {}
         }
       },
-      "linkTypes": [
-        {
-          "apiName": "authorizationRecord",
-          "cardinality": "ONE",
-          "displayName": "authorizationRecord",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.CardAuthorization.authorization-social-post.SocialPostState",
-          "objectTypeApiName": "CardAuthorization",
-          "status": "ACTIVE"
-        }
-      ],
+      "linkTypes": [],
       "objectType": {
         "aliases": [],
         "apiName": "SocialPostState",
         "datasources": [],
-        "description": "State machine record for social posting actions tied to payment events.",
+        "description": "A state machine record tracking the lifecycle of a social post within the warifu social methods module.",
         "displayName": "Social Post State",
         "icon": {
           "color": "#2D72D2",
@@ -1922,6 +2188,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.SocialPostState.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1994,48 +2272,72 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "linkedAuthorizationId": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "LinkedAuthorizationId",
-            "rid": "ri.SocialPostState.linkedAuthorizationId",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.SocialPostState.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "postedAt": {
+          "postId": {
             "dataType": {
-              "type": "timestamp"
+              "type": "string"
             },
-            "displayName": "PostedAt",
-            "rid": "ri.SocialPostState.postedAt",
+            "displayName": "PostId",
+            "rid": "ri.SocialPostState.postId",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "published": {
+          "previousState": {
             "dataType": {
-              "type": "boolean"
+              "type": "string"
             },
-            "displayName": "Published",
-            "rid": "ri.SocialPostState.published",
+            "displayName": "PreviousState",
+            "rid": "ri.SocialPostState.previousState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "retryCount": {
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.SocialPostState.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "transitionCount": {
             "dataType": {
               "type": "integer"
             },
-            "displayName": "RetryCount",
-            "rid": "ri.SocialPostState.retryCount",
+            "displayName": "TransitionCount",
+            "rid": "ri.SocialPostState.transitionCount",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "transitionTimestamp": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "TransitionTimestamp",
+            "rid": "ri.SocialPostState.transitionTimestamp",
             "status": {
               "type": "active"
             },
@@ -2076,7 +2378,7 @@
     "UsdcSubstrate": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -2085,12 +2387,19 @@
       },
       "linkTypes": [
         {
-          "apiName": "settlementRecord",
-          "cardinality": "ONE",
-          "displayName": "settlementRecord",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.SettlementRecord.settlement-substrate.UsdcSubstrate",
+          "apiName": "settlementRecords",
+          "cardinality": "MANY",
+          "displayName": "settlementRecords",
+          "linkTypeRid": "ri.UsdcSubstrate.substrate-settlement.SettlementRecord",
           "objectTypeApiName": "SettlementRecord",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "refundRequests",
+          "cardinality": "MANY",
+          "displayName": "refundRequests",
+          "linkTypeRid": "ri.UsdcSubstrate.substrate-refund.RefundRequest",
+          "objectTypeApiName": "RefundRequest",
           "status": "ACTIVE"
         }
       ],
@@ -2098,7 +2407,7 @@
         "aliases": [],
         "apiName": "UsdcSubstrate",
         "datasources": [],
-        "description": "The USDC token substrate adapter state used for on-chain settlement and refund operations.",
+        "description": "A USDC substrate balance record managed by the warifu substrate module, tracking on-chain ERC-20 balances.",
         "displayName": "USDC Substrate",
         "icon": {
           "color": "#2D72D2",
@@ -2108,24 +2417,24 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "active": {
+          "balanceAmount": {
             "dataType": {
-              "type": "boolean"
+              "type": "double"
             },
-            "displayName": "Active",
-            "rid": "ri.UsdcSubstrate.active",
+            "displayName": "BalanceAmount",
+            "rid": "ri.UsdcSubstrate.balanceAmount",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "balanceUsdc": {
+          "canonicalTargetId": {
             "dataType": {
-              "type": "double"
+              "type": "string"
             },
-            "displayName": "BalanceUsdc",
-            "rid": "ri.UsdcSubstrate.balanceUsdc",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.UsdcSubstrate.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -2138,18 +2447,6 @@
             },
             "displayName": "ChainId",
             "rid": "ri.UsdcSubstrate.chainId",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "contractAddress": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "ContractAddress",
-            "rid": "ri.UsdcSubstrate.contractAddress",
             "status": {
               "type": "active"
             },
@@ -2216,12 +2513,60 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "lastSyncedAt": {
+          "isSynced": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "IsSynced",
+            "rid": "ri.UsdcSubstrate.isSynced",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "lastSyncTimestamp": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "LastSyncedAt",
-            "rid": "ri.UsdcSubstrate.lastSyncedAt",
+            "displayName": "LastSyncTimestamp",
+            "rid": "ri.UsdcSubstrate.lastSyncTimestamp",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.UsdcSubstrate.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.UsdcSubstrate.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "substrateAddress": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "SubstrateAddress",
+            "rid": "ri.UsdcSubstrate.substrateAddress",
             "status": {
               "type": "active"
             },
@@ -2258,54 +2603,176 @@
         "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
+    },
+    "gov.RepositoryAnchor": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "warifuCardSettlementGovernedRecords",
+          "cardinality": "MANY",
+          "displayName": "warifuCardSettlementGovernedRecords",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.warifu-card-settlement-to-repository-anchor.CardAuthorization",
+          "objectTypeApiName": "CardAuthorization",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "gov.RepositoryAnchor",
+        "datasources": [],
+        "displayName": "Repository Anchor",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "repoId",
+        "properties": {
+          "org": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Owned Organization",
+            "rid": "ri.gov.RepositoryAnchor.org",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repoId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Repository ID",
+            "rid": "ri.gov.RepositoryAnchor.repoId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "verificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Verification State",
+            "rid": "ri.gov.RepositoryAnchor.verificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.gov.RepositoryAnchor",
+        "status": "ACTIVE",
+        "titleProperty": "repoId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "oac.SekaiShushuDomain": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "warifuCardSettlementDomainItems",
+          "cardinality": "MANY",
+          "displayName": "warifuCardSettlementDomainItems",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.warifu-card-settlement-to-canonical-parent.CardAuthorization",
+          "objectTypeApiName": "CardAuthorization",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "oac.SekaiShushuDomain",
+        "datasources": [],
+        "displayName": "Sekai Shushu Domain",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "domainId",
+        "properties": {
+          "canonicalCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Code",
+            "rid": "ri.oac.SekaiShushuDomain.canonicalCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "domainId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Parent ID",
+            "rid": "ri.oac.SekaiShushuDomain.domainId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.oac.SekaiShushuDomain",
+        "status": "ACTIVE",
+        "titleProperty": "domainId"
+      },
+      "sharedPropertyTypeMapping": {}
     }
   },
   "ontology": {
     "apiName": "cloudItonamiAppItonamiWarifu",
-    "description": "Ontology for guarded zero-fee card authorization, settlement, refunds, and disputes within the Warifu payment actor system.",
-    "displayName": "Warifu Card Authorization Ontology",
+    "description": "Ontology for guarded zero-fee card authorization, settlement, refunds, disputes, and USDC substrate balance tracking within the warifu actor system.",
+    "displayName": "Warifu Card Settlement Ontology",
     "rid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-warifu-v1"
   },
   "queryTypes": {},
   "sharedPropertyTypes": {
-    "egressPermitted": {
-      "apiName": "egressPermitted",
+    "gov.egressPermitted": {
+      "apiName": "gov.egressPermitted",
       "dataType": {
         "type": "boolean"
       },
-      "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-      "displayName": "Egress Permitted",
-      "rid": "ri.spt.egressPermitted",
+      "displayName": "gov.egressPermitted",
+      "rid": "ri.spt.gov.egressPermitted",
       "typeClasses": []
     },
-    "executionMode": {
-      "apiName": "executionMode",
+    "gov.executionMode": {
+      "apiName": "gov.executionMode",
       "dataType": {
         "type": "string"
       },
-      "description": "Palantir OSDK governed execution mode.",
-      "displayName": "Execution Mode",
-      "rid": "ri.spt.executionMode",
+      "displayName": "gov.executionMode",
+      "rid": "ri.spt.gov.executionMode",
       "typeClasses": []
     },
-    "governanceStatus": {
-      "apiName": "governanceStatus",
+    "gov.governanceStatus": {
+      "apiName": "gov.governanceStatus",
       "dataType": {
         "type": "string"
       },
-      "description": "Fail-closed OSDK governance state.",
-      "displayName": "Governance Status",
-      "rid": "ri.spt.governanceStatus",
+      "displayName": "gov.governanceStatus",
+      "rid": "ri.spt.gov.governanceStatus",
       "typeClasses": []
     },
-    "validationDigest": {
-      "apiName": "validationDigest",
+    "gov.validationDigest": {
+      "apiName": "gov.validationDigest",
       "dataType": {
         "type": "string"
       },
-      "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-      "displayName": "Validation Digest",
-      "rid": "ri.spt.validationDigest",
+      "displayName": "gov.validationDigest",
+      "rid": "ri.spt.gov.validationDigest",
       "typeClasses": []
     }
   },

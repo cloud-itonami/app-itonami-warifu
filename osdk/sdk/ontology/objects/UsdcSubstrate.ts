@@ -2,6 +2,7 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { SettlementRecord } from './SettlementRecord.js';
+import type { RefundRequest } from './RefundRequest.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,48 +18,46 @@ import type {
 
 export namespace UsdcSubstrate {
   export type PropertyKeys =
-    | 'active'
-    | 'balanceUsdc'
+    | 'balanceAmount'
+    | 'canonicalTargetId'
     | 'chainId'
-    | 'contractAddress'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'lastSyncedAt'
+    | 'isSynced'
+    | 'lastSyncTimestamp'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'substrateAddress'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly settlementRecord: $SingleLinkAccessor<SettlementRecord>;
+    readonly refundRequests: RefundRequest.ObjectSet;
+    readonly settlementRecords: SettlementRecord.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'Active'
+     *   display name: 'BalanceAmount'
      */
-    readonly active: $PropType['boolean'] | undefined;
+    readonly balanceAmount: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'BalanceUsdc'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly balanceUsdc: $PropType['double'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'ChainId'
      */
     readonly chainId: $PropType['integer'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'ContractAddress'
-     */
-    readonly contractAddress: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -92,9 +91,33 @@ export namespace UsdcSubstrate {
     /**
      *   property status: active
      *
-     *   display name: 'LastSyncedAt'
+     *   display name: 'IsSynced'
      */
-    readonly lastSyncedAt: $PropType['timestamp'] | undefined;
+    readonly isSynced: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'LastSyncTimestamp'
+     */
+    readonly lastSyncTimestamp: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SubstrateAddress'
+     */
+    readonly substrateAddress: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +160,7 @@ export interface UsdcSubstrate extends $ObjectTypeDefinition {
     strictProps: UsdcSubstrate.StrictProps;
     requiredProps: 'entityId';
     apiName: 'UsdcSubstrate';
-    description: 'The USDC token substrate adapter state used for on-chain settlement and refund operations.';
+    description: 'A USDC substrate balance record managed by the warifu substrate module, tracking on-chain ERC-20 balances.';
     displayName: 'USDC Substrate';
     icon: {
       type: 'blueprint';
@@ -146,13 +169,14 @@ export interface UsdcSubstrate extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      settlementRecord: $ObjectMetadata.Link<SettlementRecord, false>;
+      refundRequests: $ObjectMetadata.Link<RefundRequest, true>;
+      settlementRecords: $ObjectMetadata.Link<SettlementRecord, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -161,27 +185,21 @@ export interface UsdcSubstrate extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'Active'
+       *   display name: 'BalanceAmount'
        */
-      active: $PropertyDef<'boolean', 'nullable', 'single'>;
+      balanceAmount: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'BalanceUsdc'
+       *   display name: 'CanonicalTargetId'
        */
-      balanceUsdc: $PropertyDef<'double', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'ChainId'
        */
       chainId: $PropertyDef<'integer', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'ContractAddress'
-       */
-      contractAddress: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -215,9 +233,33 @@ export interface UsdcSubstrate extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'LastSyncedAt'
+       *   display name: 'IsSynced'
        */
-      lastSyncedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      isSynced: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'LastSyncTimestamp'
+       */
+      lastSyncTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SubstrateAddress'
+       */
+      substrateAddress: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

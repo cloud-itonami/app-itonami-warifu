@@ -1,0 +1,42 @@
+; Markdown Documentation OaC Manifest for cloud-itonami/app-itonami-warifu
+; Metadata + SHA-256 index only (full-text-held: false, ADR-0093 safe).
+
+(ontology cloud.itonami.warifucardsettlement.docs
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:authority "cloud-itonami/app-itonami-warifu")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba"])
+  (:md-count 5)
+  (:full-text-held false)
+
+  (instance :gov/DocumentationArtifact :md/doc-1
+    (:md/path "AGENTS.md")
+    (:md/role :doc)
+    (:md/bytes 3971)
+    (:md/sha256 "b222479afe3e9793a3a24f4e413ec96c94dca79fb29558ee7e1ecf784a874316"))
+
+  (instance :gov/DocumentationArtifact :md/doc-2
+    (:md/path "README.md")
+    (:md/role :readme)
+    (:md/bytes 2900)
+    (:md/sha256 "0e4912e14be9fde80b05fdf3e2cdf37ad632b25dd92206aa4c780e245ce26693"))
+
+  (instance :gov/DocumentationArtifact :md/doc-3
+    (:md/path "TESTING.md")
+    (:md/role :doc)
+    (:md/bytes 304)
+    (:md/sha256 "c4d44442ed1e8e3e82da3cea17b052a9e0fd00d4b3e529bbfb00dcca0ca18453"))
+
+  (instance :gov/DocumentationArtifact :md/doc-4
+    (:md/path "cells/README.md")
+    (:md/role :readme)
+    (:md/bytes 2101)
+    (:md/sha256 "49edef0b2c04eb7c93fc921f9dc7100c6b67d74bc180b1c4ffe8d5cdaaf64b1f"))
+
+  (instance :gov/DocumentationArtifact :md/doc-5
+    (:md/path "lex/README.md")
+    (:md/role :readme)
+    (:md/bytes 733)
+    (:md/sha256 "04610621689582a063779d0b9f50d3fff84666a9ecabd5e5377cc54ac94d41f0"))
+
+)

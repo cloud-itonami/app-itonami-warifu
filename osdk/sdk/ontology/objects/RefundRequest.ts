@@ -1,7 +1,8 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { CardAuthorization } from './CardAuthorization.js';
+import type { SettlementRecord } from './SettlementRecord.js';
+import type { UsdcSubstrate } from './UsdcSubstrate.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,24 +18,40 @@ import type {
 
 export namespace RefundRequest {
   export type PropertyKeys =
+    | 'canonicalTargetId'
+    | 'completedTimestamp'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
+    | 'initiatedTimestamp'
+    | 'ontologyVerificationState'
     | 'originalAuthorizationId'
-    | 'processed'
-    | 'reasonCode'
-    | 'refundAmountUsdc'
-    | 'requestedAt'
+    | 'refundAmount'
+    | 'refundStatus'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly authorizationRecord: $SingleLinkAccessor<CardAuthorization>;
+    readonly settlementRecord: $SingleLinkAccessor<SettlementRecord>;
+    readonly substrate: $SingleLinkAccessor<UsdcSubstrate>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CompletedTimestamp'
+     */
+    readonly completedTimestamp: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -68,33 +85,39 @@ export namespace RefundRequest {
     /**
      *   property status: active
      *
+     *   display name: 'InitiatedTimestamp'
+     */
+    readonly initiatedTimestamp: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'OriginalAuthorizationId'
      */
     readonly originalAuthorizationId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'Processed'
+     *   display name: 'RefundAmount'
      */
-    readonly processed: $PropType['boolean'] | undefined;
+    readonly refundAmount: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ReasonCode'
+     *   display name: 'RefundStatus'
      */
-    readonly reasonCode: $PropType['string'] | undefined;
+    readonly refundStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RefundAmountUsdc'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly refundAmountUsdc: $PropType['double'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'RequestedAt'
-     */
-    readonly requestedAt: $PropType['timestamp'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +160,7 @@ export interface RefundRequest extends $ObjectTypeDefinition {
     strictProps: RefundRequest.StrictProps;
     requiredProps: 'entityId';
     apiName: 'RefundRequest';
-    description: 'A refund request initiated against a settled or authorized transaction.';
+    description: 'A refund request record governed by the warifu refund lexicon, initiating reversal of a settled or authorized transaction.';
     displayName: 'Refund Request';
     icon: {
       type: 'blueprint';
@@ -146,18 +169,31 @@ export interface RefundRequest extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      authorizationRecord: $ObjectMetadata.Link<CardAuthorization, false>;
+      settlementRecord: $ObjectMetadata.Link<SettlementRecord, false>;
+      substrate: $ObjectMetadata.Link<UsdcSubstrate, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CompletedTimestamp'
+       */
+      completedTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -191,33 +227,39 @@ export interface RefundRequest extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'InitiatedTimestamp'
+       */
+      initiatedTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'OriginalAuthorizationId'
        */
       originalAuthorizationId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'Processed'
+       *   display name: 'RefundAmount'
        */
-      processed: $PropertyDef<'boolean', 'nullable', 'single'>;
+      refundAmount: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ReasonCode'
+       *   display name: 'RefundStatus'
        */
-      reasonCode: $PropertyDef<'string', 'nullable', 'single'>;
+      refundStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RefundAmountUsdc'
+       *   display name: 'RepositoryAnchorId'
        */
-      refundAmountUsdc: $PropertyDef<'double', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'RequestedAt'
-       */
-      requestedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

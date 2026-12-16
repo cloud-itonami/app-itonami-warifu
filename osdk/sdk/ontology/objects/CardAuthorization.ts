@@ -1,10 +1,10 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { SettlementRecord } from './SettlementRecord.js';
-import type { RefundRequest } from './RefundRequest.js';
 import type { DisputeCase } from './DisputeCase.js';
-import type { SocialPostState } from './SocialPostState.js';
+import type { SettlementRecord } from './SettlementRecord.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -20,33 +20,28 @@ import type {
 
 export namespace CardAuthorization {
   export type PropertyKeys =
-    | 'amountUsdc'
     | 'authorizationTimestamp'
-    | 'cardToken'
+    | 'authorizedAmount'
+    | 'canonicalTargetId'
+    | 'cardholderId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'guarded'
-    | 'merchantId'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
     readonly disputeCases: DisputeCase.ObjectSet;
-    readonly refundRequests: RefundRequest.ObjectSet;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
     readonly settlementRecords: SettlementRecord.ObjectSet;
-    readonly socialPostStates: SocialPostState.ObjectSet;
   }
 
   export interface Props {
-    /**
-     *   property status: active
-     *
-     *   display name: 'AmountUsdc'
-     */
-    readonly amountUsdc: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -56,9 +51,21 @@ export namespace CardAuthorization {
     /**
      *   property status: active
      *
-     *   display name: 'CardToken'
+     *   display name: 'AuthorizedAmount'
      */
-    readonly cardToken: $PropType['string'] | undefined;
+    readonly authorizedAmount: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CardholderId'
+     */
+    readonly cardholderId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -92,15 +99,15 @@ export namespace CardAuthorization {
     /**
      *   property status: active
      *
-     *   display name: 'Guarded'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly guarded: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'MerchantId'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly merchantId: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -143,7 +150,7 @@ export interface CardAuthorization extends $ObjectTypeDefinition {
     strictProps: CardAuthorization.StrictProps;
     requiredProps: 'entityId';
     apiName: 'CardAuthorization';
-    description: 'A zero-fee card authorization event captured by the Warifu actor, representing an initial hold on funds.';
+    description: 'A zero-fee card authorization record governed by the warifu lexicon, binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE via a SHA-256 validation digest.';
     displayName: 'Card Authorization';
     icon: {
       type: 'blueprint';
@@ -152,27 +159,21 @@ export interface CardAuthorization extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
       disputeCases: $ObjectMetadata.Link<DisputeCase, true>;
-      refundRequests: $ObjectMetadata.Link<RefundRequest, true>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
       settlementRecords: $ObjectMetadata.Link<SettlementRecord, true>;
-      socialPostStates: $ObjectMetadata.Link<SocialPostState, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
-      /**
-       *   property status: active
-       *
-       *   display name: 'AmountUsdc'
-       */
-      amountUsdc: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -182,9 +183,21 @@ export interface CardAuthorization extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CardToken'
+       *   display name: 'AuthorizedAmount'
        */
-      cardToken: $PropertyDef<'string', 'nullable', 'single'>;
+      authorizedAmount: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CardholderId'
+       */
+      cardholderId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -218,15 +231,15 @@ export interface CardAuthorization extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'Guarded'
+       *   display name: 'OntologyVerificationState'
        */
-      guarded: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'MerchantId'
+       *   display name: 'RepositoryAnchorId'
        */
-      merchantId: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

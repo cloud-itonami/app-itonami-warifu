@@ -11,10 +11,10 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace fileDispute {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    authorizationId: {
-      displayName: 'AuthorizationId';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
     createdAt: {
@@ -23,16 +23,22 @@ export namespace fileDispute {
       nullable: false;
       type: 'timestamp';
     };
-    disputeAmountUsdc: {
-      displayName: 'DisputeAmountUsdc';
+    disputedAmount: {
+      displayName: 'DisputedAmount';
       multiplicity: false;
       nullable: false;
       type: 'double';
     };
-    disputeReason: {
-      displayName: 'DisputeReason';
+    disputeReasonCode: {
+      displayName: 'DisputeReasonCode';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
+      type: 'string';
+    };
+    disputeStatus: {
+      displayName: 'DisputeStatus';
+      multiplicity: false;
+      nullable: false;
       type: 'string';
     };
     egressPermitted: {
@@ -53,10 +59,10 @@ export namespace fileDispute {
       nullable: false;
       type: 'string';
     };
-    filedAt: {
-      displayName: 'FiledAt';
+    filedTimestamp: {
+      displayName: 'FiledTimestamp';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'timestamp';
     };
     governanceStatus: {
@@ -65,11 +71,23 @@ export namespace fileDispute {
       nullable: false;
       type: 'string';
     };
-    resolved: {
-      displayName: 'Resolved';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'boolean';
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    resolutionTimestamp: {
+      displayName: 'ResolutionTimestamp';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -86,16 +104,18 @@ export namespace fileDispute {
   };
 
   /**
-   * Opens a new dispute case linked to a card authorization.
+   * Files a new dispute case against an existing card authorization, recording the reason code and disputed amount.
    */
   export interface Params {
-    readonly authorizationId: ActionParam.PrimitiveType<'string'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly disputeAmountUsdc: ActionParam.PrimitiveType<'double'>;
+    readonly disputedAmount: ActionParam.PrimitiveType<'double'>;
 
-    readonly disputeReason?: ActionParam.PrimitiveType<'string'> | null;
+    readonly disputeReasonCode: ActionParam.PrimitiveType<'string'>;
+
+    readonly disputeStatus: ActionParam.PrimitiveType<'string'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -103,11 +123,15 @@ export namespace fileDispute {
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
-    readonly filedAt: ActionParam.PrimitiveType<'timestamp'>;
+    readonly filedTimestamp?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly resolved?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly resolutionTimestamp?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +141,7 @@ export namespace fileDispute {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Opens a new dispute case linked to a card authorization.
+     * Files a new dispute case against an existing card authorization, recording the reason code and disputed amount.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: fileDispute.Params,
@@ -132,29 +156,32 @@ export namespace fileDispute {
 }
 
 /**
- * Opens a new dispute case linked to a card authorization.
+ * Files a new dispute case against an existing card authorization, recording the reason code and disputed amount.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} authorizationId
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"double">} disputeAmountUsdc
- * @param {ActionParam.PrimitiveType<"string">} [disputeReason]
+ * @param {ActionParam.PrimitiveType<"double">} disputedAmount
+ * @param {ActionParam.PrimitiveType<"string">} disputeReasonCode
+ * @param {ActionParam.PrimitiveType<"string">} disputeStatus
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
- * @param {ActionParam.PrimitiveType<"timestamp">} filedAt
+ * @param {ActionParam.PrimitiveType<"timestamp">} [filedTimestamp]
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [resolved]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [resolutionTimestamp]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface fileDispute extends ActionDefinition<fileDispute.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'fileDispute';
-    description: 'Opens a new dispute case linked to a card authorization.';
+    description: 'Files a new dispute case against an existing card authorization, recording the reason code and disputed amount.';
     displayName: 'File Dispute';
     modifiedEntities: {
       DisputeCase: {
