@@ -790,6 +790,69 @@ export class SqliteWarifuStore {
     });
   }
 
+  // ---- list helpers (durable runtime reads) ----
+
+  listAuthorizations(): AuthorizationRecord[] {
+    const rows = this.db.prepare("SELECT * FROM card_authorizations ORDER BY created_at, auth_id").all() as Array<Record<string, unknown>>;
+    return rows.map(mapAuthorizationRow);
+  }
+
+  listSettlements(): SettlementRecordRow[] {
+    const rows = this.db.prepare("SELECT * FROM settlement_records ORDER BY created_at, settlement_id").all() as Array<Record<string, unknown>>;
+    return rows.map(mapSettlementRow);
+  }
+
+  listDisputes(): DisputeRecord[] {
+    const rows = this.db.prepare("SELECT * FROM dispute_cases ORDER BY created_at, dispute_id").all() as Array<Record<string, unknown>>;
+    return rows.map((row) => ({
+      disputeId: String(row.dispute_id),
+      settlementId: String(row.settlement_id),
+      authId: String(row.auth_id),
+      reasonCode: String(row.reason_code),
+      openedByDid: String(row.opened_by_did),
+      amountMinorUnits: toBigInt(row.amount_minor_units as string),
+      evidenceCids: JSON.parse(String(row.evidence_cids_json)) as string[],
+      status: String(row.status),
+      createdAt: String(row.created_at),
+      updatedAt: String(row.updated_at),
+    }));
+  }
+
+  listSubstrateAccounts(): SubstrateAccountRecord[] {
+    const rows = this.db.prepare("SELECT * FROM substrate_accounts ORDER BY account_id").all() as Array<Record<string, unknown>>;
+    return rows.map((row) => ({
+      accountId: String(row.account_id),
+      address: String(row.address),
+      cardRef: (row.card_ref as string | null) ?? null,
+      balanceMinorUnits: toBigInt(row.balance_minor_units as string),
+      reservedMinorUnits: toBigInt(row.reserved_minor_units as string),
+      updatedAt: String(row.updated_at),
+    }));
+  }
+
+  listRefunds(): RefundRecord[] {
+    const rows = this.db.prepare("SELECT * FROM refund_requests ORDER BY created_at, refund_id").all() as Array<Record<string, unknown>>;
+    return rows.map((row) => ({
+      refundId: String(row.refund_id),
+      settlementId: String(row.settlement_id),
+      authId: String(row.auth_id),
+      fromAddress: String(row.from_address),
+      toAddress: String(row.to_address),
+      amountMinorUnits: toBigInt(row.amount_minor_units as string),
+      txHash: String(row.tx_hash),
+      blockNumber: toBigInt(row.block_number as string),
+      chainId: Number(row.chain_id),
+      status: String(row.status),
+      idempotencyKey: String(row.idempotency_key),
+      createdAt: String(row.created_at),
+    }));
+  }
+
+  listSocialPostStates(): Array<Record<string, unknown>> {
+    const rows = this.db.prepare("SELECT payload_json FROM social_post_states ORDER BY entity_id").all() as Array<Record<string, unknown>>;
+    return rows.map((row) => JSON.parse(String(row.payload_json)) as Record<string, unknown>);
+  }
+
   // ---- counts (diagnostics) ----
 
   countRows(table: string): number {

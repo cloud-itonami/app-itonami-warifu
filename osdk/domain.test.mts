@@ -237,3 +237,73 @@ describe("warifu domain (sqlite-backed, offline)", () => {
     assert.throws(() => encodeTransferCalldata(ZERO, 1000n), /UNRESOLVED_PAYEE/);
   });
 });
+
+// Runtime wiring (AWAI-4632 follow-up): executeAction must enforce domain
+// guards and persist through the durable SQLite store when dbPath is set.
+import { createDomainOsdkRuntime } from "./runtime.mts";
+
+describe("runtime executeAction durable wiring", () => {
+  it("rejects credit / zero payee / raw PAN, computes VALIDATE_ONLY digest, survives close-reopen", () => {
+    const dir = tmpDir();
+    const dbPath = join(dir, "runtime.db");
+    try {
+      const runtime = createDomainOsdkRuntime({ dbPath });
+      const base = {
+        entityId: "auth-rt-1",
+        authorizedAmount: 250000,
+        authorizationTimestamp: "2026-12-21T12:00:00.000Z",
+        cardholderId: "holder-rt",
+        payerAddress: PAYER,
+        payeeAddress: PAYEE,
+        payeeDid: "did:web:rt-merchant",
+        accountId: "acct-rt",
+        cardRef: "tok_rt_001",
+        amountMinorUnits: 250000,
+        funding: "debit",
+        purpose: "internal-purchase",
+        idempotencyKey: "rt-auth-1",
+        egressPermitted: false,
+        governanceStatus: "admitted",
+        createdAt: "2026-12-21T12:00:00.000Z",
+      };
+      const credit = runtime.executeAction("capture-authorization", "VALIDATE_ONLY", { ...base, entityId: "auth-rt-credit", funding: "credit" });
+      assert.equal(credit.ok, false);
+      assert.match(String(credit.reason), /CREDIT_FUNDING_UNSUPPORTED/);
+      const zeroPayee = runtime.executeAction("capture-authorization", "VALIDATE_ONLY", { ...base, entityId: "auth-rt-zero", payeeAddress: ZERO });
+      assert.equal(zeroPayee.ok, false);
+      assert.match(String(zeroPayee.reason), /UNRESOLVED_PAYEE/);
+      const rawPan = runtime.executeAction("capture-authorization", "VALIDATE_ONLY", { ...base, entityId: "auth-rt-pan", cardRef: "4111111111111111" });
+      assert.equal(rawPan.ok, false);
+      assert.match(String(rawPan.reason), /RAW_PAN/);
+
+      // VALIDATE_ONLY without a precomputed digest returns one on the receipt.
+      const dry = runtime.executeAction("capture-authorization", "VALIDATE_ONLY", { ...base });
+      assert.equal(dry.ok, true);
+      assert.match(String(dry.receipt?.validationDigest), /^[0-9a-f]{64}$/);
+      assert.equal(runtime.listObjects("CardAuthorization").length, 0);
+
+      // VALIDATE_AND_EXECUTE with the matching digest persists durably.
+      const exec = runtime.executeAction("capture-authorization", "VALIDATE_AND_EXECUTE", {
+        ...base,
+        executionMode: "VALIDATE_AND_EXECUTE",
+        validationDigest: dry.receipt?.validationDigest,
+      });
+      assert.equal(exec.ok, true, String(exec.reason));
+      assert.equal(runtime.listObjects("CardAuthorization").length, 1);
+      assert.equal(runtime.verifyEavtChain().ok, true);
+      runtime.close();
+
+      const reopened = createDomainOsdkRuntime({ dbPath });
+      const rows = reopened.listObjects("CardAuthorization");
+      assert.equal(rows.length, 1);
+      assert.equal(String(rows[0]?.entityId), "auth-rt-1");
+      assert.equal(reopened.verifyEavtChain().ok, true);
+      assert.equal(reopened.getAuthorizationState("auth-rt-1")?.amountMinorUnits, 250000n);
+      const dup = reopened.executeAction("capture-authorization", "VALIDATE_AND_EXECUTE", { ...base, executionMode: "VALIDATE_AND_EXECUTE" });
+      assert.equal(dup.ok, false);
+      reopened.close();
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+});
