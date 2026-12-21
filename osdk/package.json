@@ -17,9 +17,10 @@
     "validate": "pnpm run build-sdk && node cli.mts validate",
     "inspect": "pnpm run build-sdk && node cli.mts inspect",
     "typecheck": "pnpm run build-sdk && tsc --noEmit -p tsconfig.json",
-    "test": "pnpm run build-sdk && node --test osdk.test.mts domain.test.mts",
+    "test": "pnpm run build-sdk && node --test osdk.test.mts domain.test.mts base-mainnet-x402.test.mts",
     "check": "pnpm run verify-sdk && pnpm run typecheck && pnpm run test",
-    "test:anvil": "node --test anvil-rehearsal.test.mts"
+    "test:anvil": "node --test anvil-rehearsal.test.mts",
+    "preflight:base": "node base-preflight.mts"
   },
   "dependencies": {
     "@osdk/api": "2.96.0",
